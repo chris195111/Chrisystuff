@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bluetooth Signal Mapper</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+  :root {
+    --bg: #0f1115; --panel: #181b22; --text: #e8eaf0; --muted: #9aa1b2;
+    --accent: #4f8cff; --strong: #2fbf71; --medium: #f2b134; --weak: #e5534b;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
+    font: 15px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  body { display: flex; flex-direction: column; }
+  header { padding: 12px 14px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; background: var(--panel); }
+  h1 { font-size: 17px; margin: 0 auto 0 0; }
+  button { background: var(--accent); color: #fff; border: 0; border-radius: 8px; padding: 9px 12px; font: inherit; cursor: pointer; }
+  button.secondary { background: #2a2f3a; }
+  button:disabled { opacity: .45; cursor: default; }
+  #status { padding: 8px 14px; font-size: 13px; color: var(--muted); border-bottom: 1px solid #262a33; }
+  #status.warn { color: var(--medium); }
+  #status.err { color: var(--weak); }
+  main { flex: 1; display: flex; min-height: 0; }
+  #map { flex: 2; min-height: 300px; }
+  aside { flex: 1; min-width: 280px; overflow: auto; background: var(--panel); padding: 10px; }
+  @media (max-width: 760px) { main { flex-direction: column; } #map { flex: none; height: 50vh; } aside { min-width: 0; } }
+  .legend { display: flex; gap: 12px; font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 4px; vertical-align: middle; }
+  .dev { padding: 9px 10px; border-radius: 8px; background: #20242d; margin-bottom: 6px; cursor: pointer; }
+  .dev:hover { background: #262b36; }
+  .dev .name { font-weight: 600; }
+  .dev .meta { font-size: 12px; color: var(--muted); }
+  .bar { height: 6px; border-radius: 3px; background: #2a2f3a; margin-top: 6px; overflow: hidden; }
+  .bar > span { display: block; height: 100%; }
+  .empty { color: var(--muted); font-size: 13px; padding: 10px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>📡 Bluetooth Signal Mapper</h1>
+  <button id="scanBtn">Start scan</button>
+  <button id="pickBtn" class="secondary">Add a device</button>
+  <button id="exportBtn" class="secondary">Export CSV</button>
+  <button id="clearBtn" class="secondary">Clear</button>
+</header>
+<div id="status">Checking what your browser supports…</div>
+<main>
+  <div id="map"></div>
+  <aside>
+    <div class="legend">
+      <span><span class="dot" style="background:var(--strong)"></span>Strong (≥ −60 dBm)</span>
+      <span><span class="dot" style="background:var(--medium)"></span>Medium</span>
+      <span><span class="dot" style="background:var(--weak)"></span>Weak (&lt; −80 dBm)</span>
+    </div>
+    <div id="list"><div class="empty">No readings yet.</div></div>
+  </aside>
+</main>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const statusEl = $('status');
+  const STORE = 'bt-mapper-readings-v1';
+
+  function setStatus(msg, kind = '') { statusEl.textContent = msg; statusEl.className = kind; }
+
+  // ---------- strength helpers ----------
+  function strength(rssi) {
+    if (rssi >= -60) return { label: 'Strong', color: '#2fbf71' };
+    if (rssi >= -80) return { label: 'Medium', color: '#f2b134' };
+    return { label: 'Weak', color: '#e5534b' };
+  }
+  const pct = rssi => Math.max(0, Math.min(100, Math.round((rssi + 100) / 70 * 100))); // -100..-30 dBm
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+
+  // ---------- map (falls back to list-only if the map library can't load) ----------
+  const hasMap = typeof window.L !== 'undefined';
+  const noop = { addTo() { return this; }, bindPopup() { return this; }, bindTooltip() { return this; }, setLatLng() {}, clearLayers() {} };
+  const map = hasMap ? L.map('map').setView([20, 0], 2) : { setView() {} };
+  if (hasMap) L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19, attribution: '&copy; OpenStreetMap contributors'
+  }).addTo(map);
+  else $('map').innerHTML = '<div class="empty">Map couldn’t load (no internet?). Readings still appear in the list.</div>';
+  const layer = hasMap ? L.layerGroup().addTo(map) : noop;
+  const circle = (...a) => hasMap ? L.circleMarker(...a) : noop;
+  let meMarker = null, centered = false;
+
+  // ---------- location ----------
+  let here = null;
+  if ('geolocation' in navigator) {
+    navigator.geolocation.watchPosition(p => {
+      here = { lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy };
+      if (!meMarker) {
+        meMarker = circle([here.lat, here.lng], { radius: 7, color: '#fff', weight: 2, fillColor: '#4f8cff', fillOpacity: 1 })
+          .addTo(map).bindTooltip('You are here');
+      } else meMarker.setLatLng([here.lat, here.lng]);
+      if (!centered) { map.setView([here.lat, here.lng], 18); centered = true; }
+    }, e => setStatus('Location unavailable: ' + e.message + ' — readings will be saved without a position.', 'warn'),
+    { enableHighAccuracy: true, maximumAge: 2000 });
+  }
+
+  // ---------- readings ----------
+  let readings = [];
+  try { readings = JSON.parse(localStorage.getItem(STORE)) || []; } catch {}
+  const save = () => localStorage.setItem(STORE, JSON.stringify(readings));
+  const lastLogged = new Map(); // throttle: one reading per device per 3 s
+
+  function record(id, name, rssi) {
+    if (typeof rssi !== 'number') return;
+    const now = Date.now();
+    if (now - (lastLogged.get(id) || 0) < 3000) return;
+    lastLogged.set(id, now);
+    const r = { id, name: name || 'Unknown device', rssi, t: now,
+                lat: here?.lat ?? null, lng: here?.lng ?? null, acc: here?.acc ?? null };
+    readings.push(r);
+    if (readings.length > 5000) readings.shift();
+    save();
+    drawReading(r);
+    renderList();
+  }
+
+  function drawReading(r) {
+    if (r.lat == null) return;
+    const s = strength(r.rssi);
+    circle([r.lat, r.lng], { radius: 6 + pct(r.rssi) / 12, color: s.color, fillColor: s.color, fillOpacity: .55, weight: 1 })
+      .addTo(layer)
+      .bindPopup(`<b>${esc(r.name)}</b><br>${r.rssi} dBm (${s.label})<br>${new Date(r.t).toLocaleString()}`);
+  }
+
+  function renderList() {
+    const byDev = new Map();
+    for (const r of readings) {
+      const d = byDev.get(r.id) || { name: r.name, count: 0, best: null, last: null };
+      d.count++; d.name = r.name || d.name;
+      if (!d.best || r.rssi > d.best.rssi) d.best = r;
+      d.last = r;
+      byDev.set(r.id, d);
+    }
+    const list = $('list');
+    if (!byDev.size) { list.innerHTML = '<div class="empty">No readings yet.</div>'; return; }
+    list.innerHTML = [...byDev.values()].sort((a, b) => b.last.rssi - a.last.rssi).map(d => {
+      const s = strength(d.last.rssi);
+      const where = d.best.lat != null ? `${d.best.lat.toFixed(5)}, ${d.best.lng.toFixed(5)}` : 'no location';
+      return `<div class="dev" data-lat="${d.best.lat ?? ''}" data-lng="${d.best.lng ?? ''}">
+        <div class="name">${esc(d.name)}</div>
+        <div class="meta">Now ${d.last.rssi} dBm · ${s.label} · best ${d.best.rssi} dBm at ${where} · ${d.count} reading${d.count > 1 ? 's' : ''}</div>
+        <div class="bar"><span style="width:${pct(d.last.rssi)}%;background:${s.color}"></span></div>
+      </div>`;
+    }).join('');
+  }
+  $('list').addEventListener('click', e => {
+    const el = e.target.closest('.dev');
+    if (el && el.dataset.lat) map.setView([+el.dataset.lat, +el.dataset.lng], 19);
+  });
+
+  // ---------- Bluetooth ----------
+  const bt = navigator.bluetooth;
+  const canScan = !!(bt && bt.requestLEScan);
+  const canWatch = !!(window.BluetoothDevice && BluetoothDevice.prototype.watchAdvertisements);
+  let scan = null;
+
+  if (bt) bt.addEventListener('advertisementreceived', ev =>
+    record(ev.device.id, ev.device.name || ev.name, ev.rssi));
+
+  async function checkSupport() {
+    if (!window.isSecureContext) return setStatus('Open this page over HTTPS (or localhost) — Bluetooth needs a secure page.', 'err');
+    if (!bt) return setStatus('This browser has no Web Bluetooth. Use Chrome on Android, Windows, macOS or ChromeOS (iPhone/iPad Safari does not support it).', 'err');
+    let avail = true;
+    try { avail = await bt.getAvailability(); } catch {}
+    if (!avail) return setStatus('Bluetooth looks switched off or missing on this device. Turn it on and reload.', 'err');
+    if (canScan) setStatus('Bluetooth is on. Tap “Start scan” to log every nearby device with your location.');
+    else if (canWatch) setStatus('Bluetooth is on. Full scanning is not enabled, so use “Add a device” to track one device at a time. (Enable chrome://flags/#enable-experimental-web-platform-features for full scan.)', 'warn');
+    else setStatus('Bluetooth is on, but signal strength reading needs chrome://flags/#enable-experimental-web-platform-features turned on. Enable it, restart Chrome, and reload.', 'warn');
+  }
+
+  $('scanBtn').onclick = async () => {
+    if (scan && scan.active) { scan.stop(); scan = null; $('scanBtn').textContent = 'Start scan'; setStatus('Scan stopped.'); return; }
+    if (!canScan) return setStatus('Full scanning isn’t available here. Enable chrome://flags/#enable-experimental-web-platform-features, or use “Add a device”.', 'warn');
+    try {
+      scan = await bt.requestLEScan({ acceptAllAdvertisements: true, keepRepeatedDevices: true });
+      $('scanBtn').textContent = 'Stop scan';
+      setStatus('Scanning… walk around and readings will be pinned to the map.');
+    } catch (e) { setStatus('Could not start scan: ' + e.message, 'err'); }
+  };
+
+  $('pickBtn').onclick = async () => {
+    if (!bt) return checkSupport();
+    try {
+      const device = await bt.requestDevice({ acceptAllDevices: true });
+      if (!device.watchAdvertisements) return setStatus(`Added “${device.name || 'device'}”, but this browser can’t read its signal strength. Enable the experimental flag above.`, 'warn');
+      device.addEventListener('advertisementreceived', ev => record(device.id, device.name || ev.name, ev.rssi));
+      await device.watchAdvertisements();
+      setStatus(`Tracking “${device.name || 'device'}”. Its strength will be marked as you move.`);
+    } catch (e) { if (e.name !== 'NotFoundError') setStatus('Could not add device: ' + e.message, 'err'); }
+  };
+
+  $('exportBtn').onclick = () => {
+    const rows = [['time', 'device', 'id', 'rssi_dbm', 'strength', 'lat', 'lng', 'accuracy_m']]
+      .concat(readings.map(r => [new Date(r.t).toISOString(), r.name, r.id, r.rssi, strength(r.rssi).label, r.lat ?? '', r.lng ?? '', r.acc ?? '']));
+    const csv = rows.map(row => row.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+    a.download = 'bluetooth-readings.csv';
+    a.click();
+  };
+
+  $('clearBtn').onclick = () => {
+    if (!confirm('Delete all saved readings?')) return;
+    readings = []; save(); layer.clearLayers(); renderList();
+  };
+
+  readings.forEach(drawReading);
+  renderList();
+  checkSupport();
+})();
+</script>
+</body>
+</html>
