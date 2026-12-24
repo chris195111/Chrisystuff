@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Potluck houseplants</title>
+<meta name="claude:search" content="A friendly demo website about houseplants, with a landing page and sub pages reached by text buttons along the top. Visitors browse and filter nine illustrated plants, keep a watering list, answer three questions to find a plant that suits them, and try a sample contact form. Sunny yellow with small drawn plants whose pots have faces.">
+<style>
+@font-face { font-family: Fredoka; src: url(fonts/fredoka.woff2) format("woff2"); font-weight: 300 700; font-display: swap; }
+@font-face { font-family: Nunito; src: url(fonts/nunito.woff2) format("woff2"); font-weight: 200 1000; font-display: swap; }
+:root {
+  color-scheme: light;
+  --sun: #ffd460; --sun-2: #ffe293; --page: #fff; --ink: #1d3a34; --ink-2: #4b635d; --line: #dbe4e0;
+  --leaf: #1f6b4a; --leaf-soft: #e3f3e6; --coral: #b93a24; --coral-soft: #ffe6df;
+  --ease: cubic-bezier(.2,.7,.3,1);
+}
+* { box-sizing: border-box; min-width: 0; margin: 0; }
+body { background: var(--page); color: var(--ink); font: 500 17px/1.5 Nunito, ui-rounded, system-ui, sans-serif; overflow-x: clip; min-height: 100vh; display: flex; flex-direction: column; }
+.wrap { width: 100%; max-width: 1160px; margin: 0 auto; padding: 0 24px; }
+h1, h2, h3, .brand, nav, button, .btn { font-family: Fredoka, ui-rounded, system-ui, sans-serif; font-weight: 500; }
+h1 { font-size: clamp(36px, 5vw, 56px); line-height: 1.05; text-wrap: balance; }
+h1:focus { outline: none; }
+h2 { font-size: 32px; line-height: 1.15; }
+h3 { font-size: 20px; line-height: 28px; }
+p { max-width: 60ch; }
+.quiet { color: var(--ink-2); }
+svg { display: block; overflow: visible; }
+
+header { background: var(--sun); }
+header .wrap { display: flex; align-items: center; justify-content: space-between; gap: 4px 24px; flex-wrap: wrap; padding-block: 12px; }
+.brand { font-size: 26px; color: inherit; text-decoration: none; line-height: 44px; }
+nav { display: flex; margin: 0 -12px; }
+nav a { color: inherit; text-decoration: none; padding: 0 12px; line-height: 44px; font-size: 17px; white-space: nowrap; border-radius: 12px; transition: background-color 120ms var(--ease); }
+nav a:hover { background: var(--sun-2); }
+nav a[aria-current] { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 8px; }
+
+button, .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 20px; border: 0; border-radius: 12px; font-size: 17px; line-height: 24px; color: var(--ink); background: var(--leaf-soft); text-decoration: none; cursor: pointer; transition: background-color 120ms var(--ease), transform 120ms var(--ease); }
+button:hover, .btn:hover { background: #d0e9d6; }
+button:active, .btn:active { transform: scale(.98); }
+.main { background: var(--leaf); color: #fff; }
+.main:hover { background: #185a3d; }
+.plain { background: none; text-decoration: underline; text-underline-offset: 4px; padding-inline: 8px; }
+.plain:hover { background: none; text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+
+.page { display: none; flex: 1; }
+.page.on { display: block; }
+.inner { padding-block: 48px 80px; }
+.intro { display: grid; gap: 12px; margin-bottom: 32px; }
+
+/* Home */
+.hero { background: var(--sun); position: relative; overflow: hidden; }
+.hero .wrap { display: grid; grid-template-columns: minmax(0,5fr) minmax(0,6fr); gap: 48px; align-items: center; position: relative; }
+.hero .say { padding: 40px 0 72px; display: grid; gap: 20px; }
+.hero p { font-size: 19px; }
+.acts { display: flex; flex-wrap: wrap; gap: 12px; }
+.hero .btn:not(.main) { background: var(--sun-2); }
+.hero .btn:not(.main):hover { background: #ffeab0; }
+.scene { position: relative; align-self: end; padding-top: 24px; }
+.scene > svg { width: 100%; }
+.pots { position: absolute; z-index: 2; left: 5%; right: 5%; bottom: 20px; display: flex; justify-content: space-around; }
+.pots button { width: 24%; padding: 0; background: none; border-radius: 16px; }
+.pots svg { width: 100%; }
+.sill { position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; height: 32px; background: #fff; border-bottom: 8px solid #e9dfc4; }
+#mood { font-weight: 700; min-height: 26px; font-size: 17px; }
+.ways { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 40px; padding-block: 64px 72px; }
+.ways a { color: inherit; text-decoration: none; display: grid; grid-template-columns: 88px minmax(0,1fr); gap: 16px; align-items: center; border-radius: 16px; }
+.ways svg { width: 88px; }
+.ways a:hover h3 { text-decoration: underline; text-underline-offset: 4px; }
+
+/* Plants */
+.tools { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 32px; }
+input, textarea { font: inherit; color: inherit; width: 100%; padding: 8px 16px; min-height: 44px; border: 2px solid var(--line); border-radius: 12px; background: #fff; }
+input:hover, textarea:hover { border-color: #b4c5be; }
+::placeholder { color: var(--ink-2); opacity: 1; }
+.tools input { flex: 1 1 200px; max-width: 280px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chips button { padding-inline: 16px; }
+[aria-pressed=true] { background: var(--ink); color: #fff; }
+[aria-pressed=true]:hover { background: var(--ink); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 40px 32px; }
+.plant { display: grid; grid-template-columns: 112px minmax(0,1fr); gap: 20px; align-items: center; }
+.pic { border-radius: 20px; padding: 8px 8px 0; overflow: hidden; }
+.plant p { font-size: 15px; line-height: 22px; color: var(--ink-2); margin: 4px 0 12px; }
+.plant button { font-size: 16px; padding-inline: 16px; }
+
+/* My plants */
+.day { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: center; background: var(--sun); padding: 16px 24px; border-radius: 20px; margin-bottom: 16px; }
+.day h2 { font-size: 24px; margin-right: auto; }
+.day button:not(.plain) { background: #fff; }
+.row { display: grid; grid-template-columns: 80px minmax(0,1fr) auto; gap: 8px 20px; align-items: center; padding: 16px 0; border-bottom: 1px solid var(--line); }
+.row .pic { padding: 4px 4px 0; border-radius: 16px; }
+.due { font-weight: 700; color: var(--ink-2); font-size: 16px; }
+.due.now { color: var(--coral); }
+.row .acts { gap: 4px; }
+.empty { display: grid; justify-items: start; gap: 16px; padding: 32px 0; }
+.empty svg { width: 120px; }
+
+/* Match */
+.quiz { display: grid; grid-template-columns: minmax(0,1fr) 280px; gap: 48px; align-items: center; background: var(--leaf-soft); border-radius: 28px; padding: 40px; min-height: 400px; }
+.quiz h2 { margin: 8px 0 24px; }
+.quiz h2:focus { outline: none; }
+.quiz svg { width: 100%; }
+.opts { display: grid; gap: 8px; justify-items: stretch; max-width: 400px; margin-bottom: 16px; }
+.opts button { background: #fff; justify-content: flex-start; min-height: 52px; }
+.opts button:hover { background: var(--sun-2); }
+.quiz .plain { padding-left: 0; }
+
+/* Hello */
+.hello { display: grid; grid-template-columns: minmax(0,1fr) 340px; gap: 64px; align-items: center; }
+form { display: grid; gap: 20px; max-width: 520px; }
+label { font-weight: 700; display: grid; gap: 4px; }
+label input, label textarea { font-weight: 500; }
+textarea { min-height: 128px; resize: vertical; }
+[aria-invalid=true] { border-color: var(--coral); }
+.err { color: var(--coral); font-weight: 700; font-size: 15px; }
+.err:empty { display: none; }
+form .main { justify-self: start; }
+.note { background: var(--sun); border-radius: 20px; padding: 28px; overflow-wrap: anywhere; }
+.note p { white-space: pre-wrap; margin: 8px 0; }
+.hello > svg { width: 100%; }
+
+footer { background: var(--ink); color: #dbe8e3; font-size: 15px; }
+footer .wrap { padding-block: 24px; display: flex; flex-wrap: wrap; gap: 8px 32px; justify-content: space-between; }
+
+.top { transform-origin: 60px 96px; transition: transform 400ms var(--ease), filter 400ms var(--ease); }
+.dry .top { transform: scale(1.03, .86); filter: saturate(.45) brightness(1.12); }
+.drop { animation: fall 600ms var(--ease) both; }
+@keyframes fall { from { transform: translateY(-24px); opacity: 1; } to { transform: translateY(40px); opacity: 0; } }
+
+@media (max-width: 860px) {
+  .hero .wrap, .hello { grid-template-columns: minmax(0,1fr); gap: 0; }
+  .hero .say { padding: 24px 0 8px; gap: 16px; }
+  .scene { max-width: 520px; width: 100%; margin: 0 auto; }
+  .ways { grid-template-columns: minmax(0,1fr); gap: 24px; padding-block: 40px 48px; }
+  .hello > svg { max-width: 200px; margin-top: 40px; }
+  .quiz { grid-template-columns: minmax(0,1fr); padding: 24px; gap: 24px; }
+  .quiz svg { max-width: 160px; order: -1; }
+  .inner { padding-block: 32px 56px; }
+}
+@media (max-width: 520px) {
+  .wrap { padding-inline: 16px; }
+  header .wrap { padding-block: 4px 8px; }
+  nav { width: calc(100% + 16px); margin: 0 -8px; justify-content: space-between; }
+  nav a { padding: 0 8px; font-size: 16px; }
+  .plant { grid-template-columns: 96px minmax(0,1fr); gap: 16px; }
+  .grid { grid-template-columns: minmax(0,1fr); gap: 32px; }
+  .row { grid-template-columns: 72px minmax(0,1fr); }
+  .row .acts { grid-column: 2; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } .drop { opacity: 0; } }
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <a class="brand" href="#home">Potluck</a>
+  <nav aria-label="Main">
+    <a href="#home">Home</a><a href="#plants">Plants</a><a href="#my-plants">My plants</a><a href="#match">Match</a><a href="#hello">Hello</a>
+  </nav>
+</div></header>
+
+<main class="page" id="p-home">
+  <div class="hero">
+    <div class="sill"></div>
+    <div class="wrap">
+      <div class="say">
+        <h1 tabindex="-1">Houseplants that tell you when they’re thirsty</h1>
+        <p>Meet nine easygoing plants, find one that suits your home, and keep track of when to water it.</p>
+        <div class="acts"><a class="btn main" href="#match">Find my plant</a><a class="btn" href="#plants">See all plants</a></div>
+        <p id="mood" aria-live="polite"></p>
+      </div>
+      <div class="scene">
+        <svg viewBox="0 0 560 440" aria-hidden="true">
+          <rect x="40" y="0" width="480" height="420" rx="24" fill="#fff"/>
+          <clipPath id="pane"><rect x="58" y="18" width="444" height="402" rx="10"/></clipPath>
+          <g clip-path="url(#pane)">
+            <rect x="58" y="18" width="444" height="402" fill="#a9dcf0"/>
+            <circle cx="420" cy="92" r="34" fill="#fff3c4"/>
+            <g fill="#fff"><path d="M104 122a22 22 0 0 1 24-24 30 30 0 0 1 56 4 20 20 0 0 1 18 20z"/><path d="M322 176a16 16 0 0 1 18-18 24 24 0 0 1 44 4 14 14 0 0 1 14 14z"/></g>
+            <path d="M58 300Q150 220 270 280T502 250V420H58z" fill="#8fcf9b"/>
+            <path d="M58 350Q200 290 330 340T502 320V420H58z" fill="#63b57c"/>
+            <g><rect x="206" y="236" width="52" height="40" fill="#fff6e8"/><path d="M198 238l34-28 34 28z" fill="#e0694c"/><rect x="226" y="252" width="14" height="24" fill="#3f7f91"/></g>
+          </g>
+          <path d="M280 18V420M58 196H502" stroke="#fff" stroke-width="14"/>
+        </svg>
+        <div class="pots" id="pots"></div>
+      </div>
+    </div>
+  </div>
+  <div class="wrap ways" id="ways"></div>
+</main>
+
+<main class="page" id="p-plants"><div class="wrap inner">
+  <div class="intro"><h1 tabindex="-1">Meet the plants</h1><p class="quiet">Add the ones you like and they’ll show up under My plants.</p></div>
+  <div class="tools"><input id="q" type="search" placeholder="Search by name" aria-label="Search plants by name"><div class="chips" id="chips"></div></div>
+  <p id="count" class="quiet" aria-live="polite" style="margin-bottom:16px"></p>
+  <div class="grid" id="grid"></div>
+</div></main>
+
+<main class="page" id="p-my-plants"><div class="wrap inner">
+  <div class="intro"><h1 tabindex="-1">My plants</h1><p class="quiet">Skip ahead a day to see who gets thirsty, then give them a drink.</p></div>
+  <div class="day"><h2 id="today" aria-live="polite"></h2><button data-do="skip" data-key="skip">Skip a day</button><button data-do="all" data-key="all">Water everyone</button><button class="plain" data-do="restart" data-key="restart">Start over</button></div>
+  <div id="mine"></div>
+</div></main>
+
+<main class="page" id="p-match"><div class="wrap inner">
+  <div class="intro"><h1 tabindex="-1">Find your plant</h1><p class="quiet">Three quick questions, one good match.</p></div>
+  <div class="quiz" id="quiz"></div>
+</div></main>
+
+<main class="page" id="p-hello"><div class="wrap inner">
+  <div class="intro"><h1 tabindex="-1">Say hello</h1><p class="quiet">This is a sample form. Your message stays on this page and isn’t sent to anyone.</p></div>
+  <div class="hello"><div id="hello"></div><svg viewBox="0 0 120 140" id="wave" aria-hidden="true"></svg></div>
+</div></main>
+
+<footer><div class="wrap"><span>Potluck is a demo site</span><span>Watering times are rough guides, so check the soil first</span></div></footer>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => s.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+
+/* ---------- Drawings: every plant is a pot with a face and a "top" ---------- */
+const G = ['#2f8a57', '#46a56b', '#237048', '#6dbd7c'];
+// A leaf grows upward from x,y, then turns by angle a
+const leaf = (x, y, len, w, a, c, vein = '#ffffff55') =>
+  `<g transform="translate(${x} ${y}) rotate(${a})"><path d="M0 0C${-w} ${-len * .35} ${-w * .7} ${-len * .8} 0 ${-len}C${w * .7} ${-len * .8} ${w} ${-len * .35} 0 0Z" fill="${c}"/>${vein ? `<path d="M0 -4V${-len * .8}" stroke="${vein}" stroke-width="1.6" stroke-linecap="round"/>` : ''}</g>`;
+const stem = (d, c = G[2], w = 3) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
+const heart = (x, y, s, a, c, extra = '') =>
+  `<g transform="translate(${x} ${y}) rotate(${a}) scale(${s})"><path d="M0 0C-6 -9 -21 -6 -19 9C-17 23 -6 29 0 36C6 29 17 23 19 9C21 -6 6 -9 0 0Z" fill="${c}"/><path d="M0 2V28" stroke="#ffffff55" stroke-width="1.8" stroke-linecap="round"/>${extra}</g>`;
+const holes = bg => `<path d="M-20 10L-7 13M-17 20L-6 21M20 10L7 13M17 20L6 21" stroke="${bg}" stroke-width="3.4" stroke-linecap="round"/>`;
+
+const TOPS = {
+  snake: () => [[50,-13,58],[71,14,56],[42,-22,40],[79,24,38],[60,1,76]].map(([x,a,l],i) => leaf(x, 98, l, 9, a, G[i % 3], '#d9e27a')).join(''),
+  pothos: () => stem('M60 96Q58 66 38 60M60 96Q64 60 84 58M60 96V56M44 94Q18 80 16 98M76 94Q104 80 104 100')
+    + heart(38,50,.72,28,G[1]) + heart(84,48,.72,-28,G[0]) + heart(60,34,.8,4,G[3]) + heart(16,92,.6,8,G[0]) + heart(104,94,.6,-8,G[1]) + heart(48,68,.6,30,G[2]) + heart(74,68,.6,-30,G[3]),
+  monstera: bg => stem('M60 96Q54 60 32 48M60 96Q66 60 90 44M60 96Q60 60 60 36')
+    + heart(30,42,1,42,G[0],holes(bg)) + heart(92,38,1,-42,G[1],holes(bg)) + heart(60,12,1.15,0,G[2],holes(bg)) + heart(60,64,.72,0,G[3]),
+  aloe: () => [[-62,50],[62,50],[-40,60],[40,60],[-20,68],[20,68],[0,74]].map(([a,l],i) => leaf(60 + a / 8, 98, l, 9, a, ['#5fae8c','#4b9c7c','#7cc3a0'][i % 3], '#ffffff66')).join(''),
+  cactus: () => `<g fill="none" stroke="#3b9561" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"><path d="M50 72H32V52M70 62H89V42"/></g><rect x="43" y="22" width="34" height="78" rx="17" fill="#46a56b"/>`
+    + stem('M52 40V90M60 34V90M68 40V90', '#ffffff50', 2) + [[-60],[-30],[0],[30],[60]].map(([a]) => leaf(60, 26, 17, 6, a, '#f2708a', '')).join('') + '<circle cx="60" cy="23" r="4" fill="#ffd460"/>',
+  spider: () => [[4,72],[14,46],[26,30],[44,20],[76,20],[94,30],[106,46],[116,72]].map(([x,y],i) => { const d = `M60 98Q${60 + (x - 60) * .45} ${y - 22} ${x} ${y}`; return stem(d, G[i % 2], 8) + stem(d, '#dff0b4', 2.4); }).join(''),
+  lily: () => [[-52,52],[52,52],[-26,58],[26,58],[-6,50]].map(([a,l],i) => leaf(60 + a / 10, 98, l, 13, a, G[i % 3])).join('')
+    + stem('M58 96Q56 60 46 40M64 96Q68 56 78 32') + leaf(46,44,34,13,-14,'#fff','') + leaf(78,36,34,13,14,'#fff','') + stem('M45 38L42 24M79 30L82 16', '#f3c64a', 5),
+  palm: () => [[-68,50],[-36,68],[0,78],[36,68],[68,50]].map(([a,l],i) => `<g transform="translate(60 98) rotate(${a})">${stem(`M0 0V${-l}`, G[2], 2.5)}${[.3,.44,.58,.72,.86,1].map(k => leaf(0,-l*k,20,3.6,-48,G[i%2],'') + leaf(0,-l*k,20,3.6,48,G[i%2],'')).join('')}</g>`).join(''),
+  calathea: () => [[-56,54],[56,54],[-28,68],[28,68],[0,76]].map(([a,l],i) => `<g transform="translate(${60 + a / 10} 98) rotate(${a})">${stem('M0 0V-24', '#8b3f63')}<ellipse cy="${-l + 20}" rx="15" ry="23" fill="${G[i % 2 ? 0 : 2]}"/><path d="M0 ${-l + 38}V${-l + 2}M0 ${-l + 32}l-8 -6M0 ${-l + 32}l8 -6M0 ${-l + 22}l-9 -7M0 ${-l + 22}l9 -7M0 ${-l + 12}l-6 -5M0 ${-l + 12}l6 -5" stroke="#bfe5a9" stroke-width="2.2" stroke-linecap="round" fill="none"/></g>`).join(''),
+};
+const face = dry => `<g fill="none" stroke="#1d3a34" stroke-width="2.4" stroke-linecap="round"><path d="${dry ? 'M55 121Q60 116 65 121' : 'M54 117Q60 124 66 117'}"/></g><circle cx="48" cy="113" r="2.6" fill="#1d3a34"/><circle cx="72" cy="113" r="2.6" fill="#1d3a34"/>`;
+const drops = '<g class="drop" fill="#2f8fbd"><path d="M40 40q-5 8 0 11q5 -3 0 -11zM62 28q-5 8 0 11q5 -3 0 -11zM82 42q-5 8 0 11q5 -3 0 -11z"/></g>';
+const art = (p, { dry = false, wet = false, bg = p.bg } = {}) =>
+  `<g class="${dry ? 'dry' : ''}"><g class="top">${TOPS[p.id](bg)}</g><path d="M34 98H86L81 134Q80 139 75 139H45Q40 139 39 134Z" fill="${p.pot}"/><rect x="30" y="92" width="60" height="12" rx="5" fill="${p.pot}"/><path d="M34 104H86L85.500 107H34.500Z" fill="#1d3a34" opacity=".12"/>${face(dry)}${wet ? drops : ''}</g>`;
+const pic = (p, o) => `<svg viewBox="0 0 120 140" aria-hidden="true">${art(p, o)}</svg>`;
+
+/* ---------- Data ---------- */
+// days = rough gap between waterings; light = where it copes well
+const PLANTS = [
+  { id: 'snake', name: 'Snake plant', days: 14, light: ['low','medium','bright'], pets: false, easy: true, pot: '#f58f6c', bg: '#ffe6df' },
+  { id: 'pothos', name: 'Pothos', days: 8, light: ['low','medium'], pets: false, easy: true, pot: '#7cc4e4', bg: '#e0f2fa' },
+  { id: 'monstera', name: 'Monstera', days: 9, light: ['medium','bright'], pets: false, easy: false, pot: '#ffc93f', bg: '#fff0c2' },
+  { id: 'aloe', name: 'Aloe vera', days: 18, light: ['bright'], pets: false, easy: true, pot: '#f59ab0', bg: '#fde6ec' },
+  { id: 'cactus', name: 'Cactus', days: 21, light: ['bright'], pets: false, easy: true, spiny: true, pot: '#7cc4e4', bg: '#fff0c2' },
+  { id: 'spider', name: 'Spider plant', days: 7, light: ['medium','bright'], pets: true, easy: true, pot: '#f58f6c', bg: '#e0f2fa' },
+  { id: 'lily', name: 'Peace lily', days: 6, light: ['low','medium'], pets: false, easy: false, pot: '#ffc93f', bg: '#d6ecdb' },
+  { id: 'palm', name: 'Parlour palm', days: 8, light: ['low','medium'], pets: true, easy: true, pot: '#f59ab0', bg: '#ffe6df' },
+  { id: 'calathea', name: 'Calathea', days: 5, light: ['low','medium'], pets: true, easy: false, pot: '#7cc4e4', bg: '#fde6ec' },
+];
+const by = id => PLANTS.find(p => p.id === id);
+const lightText = p => p.light.length === 3 ? 'Any light' : p.light.includes('low') ? 'Low to medium light' : p.light.includes('medium') ? 'Medium to bright light' : 'Bright light';
+const petText = p => p.pets ? 'Safe for cats and dogs' : p.spiny ? 'Spiny, keep away from pets' : 'Toxic to cats and dogs';
+
+/* ---------- Saved state (falls back to a sample when storage is unavailable) ---------- */
+const KEY = 'potluck-demo';
+const sample = () => ({ day: 0, mine: [{ id: 'spider', last: -7 }, { id: 'snake', last: -11 }, { id: 'calathea', last: -3 }] });
+let st = sample();
+try {
+  const s = JSON.parse(localStorage.getItem(KEY));
+  if (Number.isInteger(s?.day) && Array.isArray(s.mine)) st = { day: s.day, mine: s.mine.filter(m => by(m?.id) && Number.isInteger(m.last)) };
+} catch {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch {} };
+const has = id => st.mine.some(m => m.id === id);
+const dueIn = m => m.last + by(m.id).days - st.day;
+const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+
+/* ---------- Home ---------- */
+const hero = [['monstera', false], ['calathea', true], ['cactus', false], ['lily', true]].map(([id, dry]) => ({ id, dry, wet: false }));
+function drawHero() {
+  $('pots').innerHTML = hero.map((h, i) => { const p = by(h.id);
+    return `<button data-do="hero" data-v="${i}" data-key="hero${i}" aria-label="${p.name}, ${h.dry ? 'thirsty, water it' : 'happy'}">${pic(p, { ...h, bg: '#8fcf9b' })}</button>`; }).join('');
+  const n = hero.filter(h => h.dry).length;
+  $('mood').textContent = n ? `${plural(n, 'plant')} on the sill ${n === 1 ? 'is' : 'are'} thirsty. Tap to water` : 'Everyone on the sill is happy';
+}
+$('ways').innerHTML = [
+  ['plants', 'pothos', 'Browse the plants', 'Search or filter by light, care and pets'],
+  ['my-plants', 'spider', 'Keep them watered', 'Skip ahead a day and see who needs a drink'],
+  ['match', 'aloe', 'Get matched', 'Answer three questions about your home'],
+].map(([to, id, h, t]) => `<a href="#${to}">${pic(by(id))}<div><h3>${h}</h3><p class="quiet">${t}</p></div></a>`).join('');
+
+/* ---------- Plants ---------- */
+const FILTERS = { all: ['All', () => true], easy: ['Easy', p => p.easy], low: ['Low light', p => p.light.includes('low')], pets: ['Safe for pets', p => p.pets] };
+let filter = 'all';
+const addBtn = (p, key) => `<button data-do="toggle" data-v="${p.id}" data-key="${key}-${p.id}" aria-label="${has(p.id) ? 'Remove' : 'Add'} ${p.name}">${has(p.id) ? 'Remove from mine' : 'Add to mine'}</button>`;
+function drawPlants() {
+  $('chips').innerHTML = Object.entries(FILTERS).map(([k, [t]]) => `<button data-do="filter" data-v="${k}" data-key="f-${k}" aria-pressed="${k === filter}">${t}</button>`).join('');
+  const q = $('q').value.trim().toLowerCase();
+  const list = PLANTS.filter(p => FILTERS[filter][1](p) && p.name.toLowerCase().includes(q));
+  $('count').textContent = list.length ? plural(list.length, 'plant') : 'No plants match. Try another name or filter';
+  $('grid').innerHTML = list.map(p => `<article class="plant"><div class="pic" style="background:${p.bg}">${pic(p)}</div><div><h3>${p.name}</h3><p>${lightText(p)}<br>Water every ${p.days} days<br>${petText(p)}</p>${addBtn(p, 'g')}</div></article>`).join('');
+}
+
+/* ---------- My plants ---------- */
+let justWatered = [];
+function drawMine() {
+  const n = st.mine.filter(m => dueIn(m) <= 0).length;
+  $('today').textContent = `Day ${st.day + 1}: ` + (!st.mine.length ? 'no plants yet' : n ? `${n} thirsty` : 'all happy');
+  document.querySelector('[data-do=all]').disabled = !st.mine.length;
+  $('mine').innerHTML = st.mine.length ? [...st.mine].sort((a, b) => dueIn(a) - dueIn(b)).map(m => {
+    const p = by(m.id), d = dueIn(m);
+    const t = d > 0 ? `Water in ${plural(d, 'day')}` : d === 0 ? 'Thirsty today' : `Thirsty, ${plural(-d, 'day')} late`;
+    return `<div class="row"><div class="pic" style="background:${p.bg}">${pic(p, { dry: d <= 0, wet: justWatered.includes(p.id) })}</div><div><h3>${p.name}</h3><p class="due ${d <= 0 ? 'now' : ''}">${t}</p></div>
+      <div class="acts"><button class="${d <= 0 ? 'main' : ''}" data-do="water" data-v="${p.id}" data-key="w-${p.id}" aria-label="Water ${p.name}">Water</button><button class="plain" data-do="toggle" data-v="${p.id}" data-key="r-${p.id}" aria-label="Remove ${p.name}">Remove</button></div></div>`;
+  }).join('') : `<div class="empty">${pic(by('cactus'))}<p>Your windowsill is empty. Pick a plant to get started.</p><a class="btn main" href="#plants">See all plants</a></div>`;
+  justWatered = [];
+}
+
+/* ---------- Match ---------- */
+const QS = [
+  ['How sunny is the spot?', 'cactus', [['low', 'Fairly dark'], ['medium', 'Bright, but no direct sun'], ['bright', 'Sunny most of the day']]],
+  ['How often will you remember to water?', 'lily', [[6, 'About once a week'], [9, 'Every week or two'], [21, 'When I happen to notice']]],
+  ['Do you have a cat or dog?', 'spider', [[true, 'Yes'], [false, 'No']]],
+];
+let ans = [];
+function pickMatch([light, gap, pets]) {
+  return PLANTS.filter(p => p.light.includes(light) && (!pets || p.pets)).sort((a, b) => Math.abs(a.days - gap) - Math.abs(b.days - gap))[0];
+}
+function drawQuiz(focus) {
+  const i = ans.length;
+  if (i < QS.length) {
+    const [q, id, opts] = QS[i];
+    $('quiz').innerHTML = `<div><p class="quiet">Question ${i + 1} of ${QS.length}</p><h2 tabindex="-1">${q}</h2><div class="opts">${opts.map(([, t], k) => `<button data-do="answer" data-v="${k}">${t}</button>`).join('')}</div>${i ? '<button class="plain" data-do="back">Back</button>' : ''}</div>${pic(by(id), { bg: '#e3f3e6' })}`;
+  } else {
+    const p = pickMatch(ans);
+    $('quiz').innerHTML = `<div><p class="quiet">Your match</p><h2 tabindex="-1">${p.name}</h2><p style="margin-bottom:24px">${lightText(p)}. Water every ${p.days} days. ${petText(p)}.</p><div class="acts">${has(p.id) ? '<a class="btn main" href="#my-plants">See my plants</a>' : `<button class="main" data-do="toggle" data-v="${p.id}">Add to mine</button>`}<button class="plain" data-do="again">Try again</button></div></div>${pic(p, { bg: '#e3f3e6' })}`;
+  }
+  if (focus) $('quiz').querySelector('h2').focus();
+}
+
+/* ---------- Hello ---------- */
+$('wave').innerHTML = art(by('monstera'), { bg: '#fff' });
+let note = null;
+function drawHello() {
+  $('hello').innerHTML = note
+    ? `<div class="note" role="status"><h2>Nice to meet you, ${esc(note.name)}</h2><p>${esc(note.msg)}</p></div><p class="quiet" style="margin:16px 0">This is a demo, so nothing was sent.</p><button data-do="rewrite">Write another</button>`
+    : `<form id="form" novalidate><div><label>Your name<input id="name" autocomplete="given-name" maxlength="60" aria-describedby="e-name"></label><p class="err" id="e-name"></p></div><div><label>Your message<textarea id="msg" maxlength="500" aria-describedby="e-msg"></textarea></label><p class="err" id="e-msg"></p></div><button class="main">Try the form</button></form>`;
+}
+document.addEventListener('submit', e => {
+  e.preventDefault();
+  let bad;
+  for (const [id, text] of [['name', 'Add your name'], ['msg', 'Write a short message']]) {
+    const empty = !$(id).value.trim();
+    $('e-' + id).textContent = empty ? text : '';
+    $(id).setAttribute('aria-invalid', empty);
+    if (empty) bad ||= $(id);
+  }
+  if (bad) return bad.focus();
+  note = { name: $('name').value.trim(), msg: $('msg').value.trim() };
+  drawHello();
+});
+
+/* ---------- Actions ---------- */
+const water = m => { m.last = st.day; justWatered.push(m.id); };
+const DO = {
+  hero: i => { hero.forEach(h => h.wet = false); hero[i].dry = false; hero[i].wet = true; drawHero(); },
+  filter: k => { filter = k; drawPlants(); },
+  toggle: id => { has(id) ? st.mine = st.mine.filter(m => m.id !== id) : st.mine.push({ id, last: st.day }); save(); drawAll(); },
+  water: id => { water(st.mine.find(m => m.id === id)); save(); drawMine(); },
+  all: () => { st.mine.forEach(water); save(); drawMine(); },
+  skip: () => { st.day++; save(); drawMine(); },
+  restart: () => { st = sample(); save(); drawAll(); },
+  answer: k => { ans.push(QS[ans.length][2][k][0]); drawQuiz(true); },
+  back: () => { ans.pop(); drawQuiz(true); },
+  again: () => { ans = []; drawQuiz(true); },
+  rewrite: () => { note = null; drawHello(); $('name').focus(); },
+};
+function drawAll() { drawPlants(); drawMine(); drawQuiz(); }
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-do]');
+  if (!b) return;
+  const key = b.dataset.key;
+  DO[b.dataset.do](b.dataset.v);
+  // Redrawing replaces the button, so hand keyboard focus to its successor
+  if (key && !b.isConnected) document.querySelector(`[data-key="${key}"]`)?.focus({ preventScroll: true });
+});
+$('q').addEventListener('input', drawPlants);
+
+/* ---------- Pages ---------- */
+const NAMES = ['home', 'plants', 'my-plants', 'match', 'hello'];
+function route(first) {
+  const h = location.hash.slice(1), page = NAMES.includes(h) ? h : 'home';
+  NAMES.forEach(n => $('p-' + n).classList.toggle('on', n === page));
+  document.querySelectorAll('nav a').forEach(a => a.hash === '#' + page ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  if (first !== true) { scrollTo(0, 0); $('p-' + page).querySelector('h1').focus({ preventScroll: true }); }
+}
+addEventListener('hashchange', route);
+drawHero(); drawAll(); drawHello(); route(true);
+}
+</script>
+</body>
+</html>
