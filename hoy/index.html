@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hoy phones</title>
+<meta name="claude:search" content="Website for Hoy, a fictional cellphone brand. Every phone wears the maritime signal flag for its letter. A landing page, a store home page and six product pages (everyday, folding, photo, games, outdoors, quiet), each with a 3D phone animated by scrolling. Flat red, yellow, blue and white. Has a compare table, buy options and a pretend bag, like a phone maker's online shop.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400..700&display=swap">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<a class="skip" href="#home">Skip to the store</a>
+<header class="bar">
+  <a class="logo" href="#landing" aria-label="Hoy, landing page"><span class="hoist" data-flags="hoy"></span><span data-logo></span></a>
+  <nav id="nav" aria-label="Phones"><a href="#home" data-to="home">Store</a><!-- six phone links are added from data.js --></nav>
+  <button id="menu" class="quiet" aria-expanded="false" aria-controls="nav">Menu</button>
+  <button id="bag-open" class="quiet">Bag <span id="bag-count">0</span></button>
+</header>
+
+<main>
+<!-- ================= Landing ================= -->
+<article class="page" data-page="landing">
+  <section class="film" style="--len:10">
+    <div class="stage">
+      <div class="scene">
+        <div class="ground white"></div>
+        <div class="ground right"><div class="strip"><i class="red"></i><i class="blue"></i><i class="yellow"></i><i class="red"></i><i class="blue"></i><i class="yellow"></i></div></div>
+        <div class="ground g-o" data-ground="o"></div>
+        <div class="ground g-y"><div class="yellow"></div><div data-ground="y"></div></div>
+        <div class="ground white g-w"></div>
+      </div>
+      <div class="caps">
+        <div class="cap" data-at="0 .055"><h1>Six phones, each built for one job</h1><p>Every Hoy wears the signal flag for its letter. Scroll to haul them up</p><p class="acts"><a class="btn" href="#home">Go to the store</a></p></div>
+        <div class="cap says" data-at=".08 .128" data-says="k"></div>
+        <div class="cap says" data-at=".158 .207" data-says="f"></div>
+        <div class="cap says" data-at=".237 .287" data-says="p"></div>
+        <div class="cap says" data-at=".317 .367" data-says="g"></div>
+        <div class="cap says" data-at=".397 .447" data-says="u"></div>
+        <div class="cap says" data-at=".477 .53" data-says="n"></div>
+        <div class="cap low" data-at=".605 .695"><h2>Bell wanted us to say ahoy</h2><p>Alexander Graham Bell thought a telephone should be answered with ahoy. Edison preferred hello, and hello won. We named the company for the other one.</p></div>
+        <div class="cap" data-at=".765 .855"><h2>The name works in a mirror</h2><p>H, O and Y are the same left to right. Stack them on the back of a phone and they still read Hoy in every mirror selfie.</p></div>
+        <div class="cap top" data-at=".93 1"><h2>Six letters, six jobs</h2><p>From $299. Pick the one that says what you need</p><p class="acts"><a class="btn" href="#home">Go to the store</a></p></div>
+      </div>
+    </div>
+  </section>
+</article>
+
+<!-- ================= Home ================= -->
+<article class="page" data-page="home" hidden>
+  <section class="film" style="--len:9">
+    <div class="stage">
+      <div class="scene">
+        <div class="ground white"></div>
+        <div class="panes"><i class="yellow"></i><i class="red"></i><i class="blue"></i><i class="yellow"></i><i class="red"></i><i class="blue"></i></div>
+      </div>
+      <div class="caps" id="shelf">
+        <div class="cap top" data-at="0 .06"><h1>The Hoy store</h1><p>Six phones, from $299 to $999. Shipping is free and so is sending one back</p></div>
+        <!-- one caption per phone is added from data.js -->
+      </div>
+    </div>
+  </section>
+  <section class="band">
+    <h2>All six at the same scale</h2>
+    <div class="scale" id="scale"></div>
+  </section>
+  <section class="band">
+    <h2>Compare them</h2>
+    <div class="scroll" tabindex="0" role="region" aria-label="Comparison of all six phones"><table id="compare"></table></div>
+  </section>
+  <section class="band duo">
+    <h2>What comes with every Hoy</h2>
+    <dl class="ruled">
+      <div><dt>In the box</dt><dd>A charger, a cable and the screwdriver that fits it</dd></div>
+      <div><dt>First 30 days</dt><dd>Send it back for any reason. We pay the postage</dd></div>
+      <div><dt>First 2 years</dt><dd>We fix it if it breaks through no fault of yours</dd></div>
+      <div><dt>First 7 years</dt><dd>Software updates, and every spare part in stock</dd></div>
+    </dl>
+  </section>
+</article>
+
+<!-- ================= Hoy K ================= -->
+<article class="page" data-page="k" hidden>
+  <section class="film" style="--len:8">
+    <div class="stage">
+      <div class="scene"><div class="ground yellow"></div><div class="ground right blue half"></div></div>
+        <ul class="tags over" aria-label="Parts of Hoy K">
+          <li data-part="back" data-at="1.6 7.4"><span>Back<i>, four screws</i></span></li>
+          <li data-part="cams" data-at="2.1 7.0" class="up"><span>Cameras</span></li>
+          <li data-part="battery" data-at=".2 -3.5" class="down long"><span>Battery, 4,700 mAh</span></li>
+          <li data-part="chassis" data-at="-.6 7.5" class="up"><span>Frame<i>, recycled aluminum</i></span></li>
+          <li data-part="front" data-at="-2.6 -7.3" class="down"><span>Screen, 6.1 in</span></li>
+        </ul>
+      <div class="caps">
+        <div class="cap" data-at="0 .1" data-hero="k"></div>
+        <div class="cap" data-at=".17 .42"><h2>Two days on one charge</h2><p>This is one charge, Friday morning to Saturday night. Scroll to live through it</p><p class="read"><b class="day">Friday 8:00 am</b><span class="charge"><i></i></span><span class="pct">100%</span></p></div>
+        <div class="cap" data-at=".53 .78"><h2>Four screws and it opens</h2><p>Battery, screen, cameras and speaker each lift out on their own. We sell every part, with the part number printed on it.</p></div>
+        <div class="cap" data-at=".87 1"><h2>Then it goes back together</h2><p>No glue and no heat gun. The screwdriver is in the box</p><p class="acts"><button class="btn" data-buy>Choose yours</button></p></div>
+      </div>
+    </div>
+  </section>
+  <div data-product="k"></div>
+</article>
+
+<!-- ================= Hoy F ================= -->
+<article class="page" data-page="f" hidden>
+  <section class="film" style="--len:8">
+    <div class="stage">
+      <div class="scene"><div class="ground white"></div>
+        <div class="diamond"><svg viewBox="0 0 100 50" preserveAspectRatio="none" aria-hidden="true"><path d="M50 0 100 50H0Z" fill="#d8232a"/></svg><svg class="low" viewBox="0 0 100 50" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H100L50 50Z" fill="#d8232a"/></svg></div>
+      </div>
+      <div class="caps">
+        <div class="cap" data-at="0 .1" data-hero="f"></div>
+        <div class="cap" data-at=".26 .5"><h2>It stands up by itself</h2><p>The hinge holds at any angle from 40 to 150 degrees. Put it on the table and you have both hands back for the call</p><p class="read"><b class="deg">0°</b></p></div>
+        <div class="cap" data-at=".57 .73"><h2>Flat, it is a 6.8 inch phone</h2><p>The same screen size as Hoy G, in half the pocket</p></div>
+        <div class="cap" data-at=".82 1"><h2>The fold runs through the flag</h2><p>Open, the back is a red diamond. Shut, half of it is left, and that half is a second screen for the time and who is calling.</p><p class="acts"><button class="btn" data-buy>Choose yours</button></p></div>
+      </div>
+    </div>
+  </section>
+  <div data-product="f"></div>
+</article>
+
+<!-- ================= Hoy P ================= -->
+<article class="page" data-page="p" hidden>
+  <section class="film" style="--len:8">
+    <div class="stage">
+      <div class="scene"><div class="ground blue"></div></div>
+      <div class="frame over"><div class="print"><canvas role="img" aria-label="A drawn photograph of a harbor that zooms in on a ferry passenger taking a picture"></canvas></div></div>
+      <div class="caps dark">
+        <div class="cap" data-at="0 .1" data-hero="p"></div>
+        <div class="cap" data-at=".22 .63"><h2>From the harbor to one face</h2><p>Three lenses cover 13 to 240 mm. Scroll to zoom in</p><p class="read"><b class="mm">13 mm</b></p><p class="lenses" aria-label="Lens in use"><span class="on">13</span><span>26</span><span>120</span></p></div>
+        <div class="cap" data-at=".67 .82"><h2>Someone on the ferry has one too</h2><p>At 240 mm the phone uses the middle of its 120 mm lens. That is close enough to count coat buttons.</p></div>
+        <div class="cap" data-at=".88 1"><h2>The white square is the camera</h2><p>The flag for P is a white square on blue. We put the lenses in the square, and a two-stage shutter button where your finger lands.</p><p class="acts"><button class="btn" data-buy>Choose yours</button></p></div>
+      </div>
+    </div>
+  </section>
+  <div data-product="p"></div>
+</article>
+
+<!-- ================= Hoy G ================= -->
+<article class="page" data-page="g" hidden>
+  <section class="film" style="--len:9">
+    <div class="stage">
+      <div class="scene"><div class="ground blue"></div><div class="ground right stripes"></div></div>
+      <div class="caps dark">
+        <div class="cap" data-at="0 .1" data-hero="g"></div>
+        <div class="cap" data-at=".17 .4"><h2>You are the pilot</h2><p>Scroll to drive. The faster you scroll, the faster the boat goes</p><p class="read"><b class="knots">18 knots</b></p></div>
+        <div class="cap" data-at=".45 .58"><h2>Two buttons on the shoulder</h2><p>They travel 1.2 mm and click, so your thumbs stay off the picture</p></div>
+        <div class="cap" data-at=".635 .81"><h2>Sixteen pictures where others show six</h2><p>The stripes are one tenth of a second. A 60 Hz screen fits six pictures into it. This one fits sixteen.</p><p class="read"><b class="frames">6 pictures</b><span class="hz">60 Hz</span></p></div>
+        <div class="cap" data-at=".865 1"><h2>The fan is real</h2><p>It pulls heat off the processor while you play</p><p class="read"><b class="temp">47 °C</b></p><p class="acts"><button class="btn" data-buy>Choose yours</button></p></div>
+      </div>
+    </div>
+  </section>
+  <div data-product="g"></div>
+</article>
+
+<!-- ================= Hoy U ================= -->
+<article class="page" data-page="u" hidden>
+  <section class="film" style="--len:9">
+    <div class="stage">
+      <div class="scene">
+        <div class="world" aria-hidden="true">
+          <div class="sky" data-ground="u"></div>
+          <div class="water"><svg viewBox="0 0 400 12" preserveAspectRatio="none"><path fill="#1c5cb8" d="M0 12V6Q12.5 0 25 6T50 6T75 6T100 6T125 6T150 6T175 6T200 6T225 6T250 6T275 6T300 6T325 6T350 6T375 6T400 6V12Z"/></svg></div>
+          <div class="quay"><i></i></div>
+          <div class="marks"><b style="top:42.5%">1</b><b style="top:85%">2</b><b style="top:127.5%">3</b><b style="top:170%">4</b><b style="top:212.5%">5</b><b style="top:255%">6</b></div>
+          <div class="bubbles"></div>
+        </div>
+        <div class="deep"></div>
+      </div>
+      <div class="beam over" aria-hidden="true"><svg viewBox="0 0 1100 720"><g id="fish"></g></svg></div>
+      <div class="caps dark">
+        <div class="cap" data-at="0 .09" data-hero="u"></div>
+        <div class="cap plate" data-at=".13 .4"><h2>Two meters onto concrete</h2><p>It lands at 6.3 meters per second. The corners take the hit, and a new set of corners is $9</p><p class="read"><b class="ht">2.0 m</b><span>above the quay</span></p></div>
+        <div class="cap plate" data-at=".5 .745"><h2>Six meters down for an hour</h2><p>Salt water or fresh. Rinse it under the tap afterwards</p><p class="read"><b class="dp">0.0 m</b><span>under water</span></p></div>
+        <div class="cap" data-at=".87 1"><h2>Then it is a flashlight</h2><p>400 lumens from the big lamp on the back. One press turns it on, even in gloves</p><p class="acts"><button class="btn" data-buy>Choose yours</button></p></div>
+      </div>
+    </div>
+  </section>
+  <div data-product="u"></div>
+</article>
+
+<!-- ================= Hoy N ================= -->
+<article class="page" data-page="n" hidden>
+  <section class="film" style="--len:9">
+    <div class="stage">
+      <div class="scene"><div class="ground white"></div><div class="ground right blue"></div><div class="ground right check"></div></div>
+      <div class="caps">
+        <div class="cap" data-at="0 .1" data-hero="n"></div>
+        <div class="cap" data-at=".18 .47"><h2>Half the apps, on purpose</h2><p>These eight never come with it, and there is no store to get them back</p><ul class="gone"><li>Feed</li><li>Clips</li><li>Shopping</li><li>News</li><li>Games</li><li>Dating</li><li>Stocks</li><li>Mail</li></ul><p class="read"><b class="apps">16 apps</b></p></div>
+        <div class="cap" data-at=".53 .645"><h2>What is left is the flag</h2><p>Eight blue squares, eight blanks. At sea, that is the signal for no</p></div>
+        <div class="cap" data-at=".69 .84"><h2>Six days between charges</h2><p>Nothing runs in the background, because there is nothing to run</p><p class="read"><b class="dayn">Charged</b></p><p class="week" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></p></div>
+        <div class="cap" data-at=".89 1"><h2>Put it down and it is gone</h2><p>At 122 grams, you will not notice it in a pocket either</p><p class="acts"><button class="btn" data-buy>Choose yours</button></p></div>
+      </div>
+    </div>
+  </section>
+  <div data-product="n"></div>
+</article>
+</main>
+
+<footer>
+  <div class="hoist" data-flags="hoy"></div>
+  <nav aria-label="Footer" id="foot"></nav>
+  <p>Hoy is a fictional brand, made as a design exercise. None of these phones exist and nothing here is for sale.</p>
+</footer>
+
+<dialog id="bag" aria-labelledby="bag-title">
+  <form method="dialog"><h2 id="bag-title">Your bag</h2><button class="quiet" value="close">Close</button></form>
+  <ul id="bag-list"></ul>
+  <p class="total"><span>Total</span><b id="bag-total">$0</b></p>
+  <button class="btn" id="checkout">Check out</button>
+  <p id="bag-note" role="status"></p>
+</dialog>
+
+<canvas id="gl" aria-hidden="true"></canvas>
+<script src="js/three.min.js"></script>
+<script src="js/data.js"></script>
+<script src="js/draw.js"></script>
+<script src="js/phones.js"></script>
+<script src="js/films.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
