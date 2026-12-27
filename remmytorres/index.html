@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Remmy Torres</title>
+  <meta name="description" content="Remmy Torres, adopted in 2022">
+  <meta name="theme-color" content="#1238c8">
+  <link rel="icon" href="remmy.jpg">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600&display=swap">
+
+  <style>
+    *, *::before { box-sizing: border-box; margin: 0; }
+
+    html, body { height: 100%; }
+
+    /* Wide screens (PC, TV, sideways phone): words left, photo right */
+    body {
+      display: flex;
+      background: #1238c8;                /* blue */
+      color: white;
+      font-family: Fredoka, "Trebuchet MS", sans-serif;
+      font-weight: 600;
+    }
+
+    .words {
+      width: 52%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    h1 {
+      padding-left: 5vw;
+      font-size: 10vw;
+      font-size: min(10vw, 21vh);
+      font-weight: 600;
+      line-height: 0.95;
+    }
+
+    /* The collar */
+    .collar {
+      height: 4vh;
+      margin-top: 5vh;
+      background: #19d3f0;                /* cyan */
+    }
+
+    /* The dog tag hanging off the collar */
+    .tag {
+      position: relative;
+      width: 32vh;
+      height: 32vh;
+      margin-left: 5vw;
+      margin-top: 3vh;
+      padding-top: 3vh;
+      border-radius: 50%;
+      background: #d9142b;                /* red */
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 4vh;
+      line-height: 1.1;
+    }
+    .tag b { font-size: 9vh; font-weight: 600; line-height: 1; }
+
+    /* The metal ring joining them */
+    .tag::before {
+      content: "";
+      position: absolute;
+      top: -5vh;
+      left: 50%;
+      width: 8vh;
+      height: 8vh;
+      margin-left: -4vh;
+      border: 1vh solid white;
+      border-radius: 50%;
+    }
+
+    .photo {
+      width: 48%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 50% 35%;           /* keeps his face in view */
+    }
+
+    /* Tall screens (phone, upright tablet): photo on top, words below */
+    @media (orientation: portrait) {
+      body { flex-direction: column-reverse; }
+      .photo { width: 100%; height: 60%; }
+      .words { position: relative; width: 100%; height: 40%; padding-top: 3vh; }
+      h1 { font-size: 16vw; font-size: min(16vw, 13vh); }
+      .collar { position: absolute; top: 0; left: 0; right: 0; height: 3vh; margin: 0; }
+      .tag {
+        position: absolute; top: 7vh; right: 5vw; margin: 0;
+        width: 34vw; height: 34vw; width: min(34vw, 25vh); height: min(34vw, 25vh);
+        padding-top: 2vh;
+        font-size: 4.6vw; font-size: min(4.6vw, 3.4vh);
+      }
+      .tag b { font-size: 2.3em; }
+      .tag::before { top: -5.5vh; }
+    }
+  </style>
+</head>
+<body>
+  <main class="words">
+    <h1>Remmy<br>Torres</h1>
+    <div class="collar"></div>
+    <p class="tag">Adopted in <b>2022</b></p>
+  </main>
+  <img class="photo" src="remmy.jpg" alt="Remmy, a brown and white dog with one tooth poking out">
+</body>
+</html>
