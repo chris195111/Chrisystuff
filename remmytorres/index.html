@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Remmy Torres</title>
-  <meta name="description" content="Remmy Torres, adopted in 2022">
+  <meta name="description" content="Remmy Torres, a dog adopted in 2022">
   <meta name="theme-color" content="#1238c8">
   <link rel="icon" href="remmy.jpg">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600&display=swap">
@@ -12,15 +12,21 @@
   <style>
     *, *::before { box-sizing: border-box; margin: 0; }
 
-    html, body { height: 100%; }
-
-    /* Wide screens (PC, TV, sideways phone): words left, photo right */
     body {
-      display: flex;
       background: #1238c8;                /* blue */
       color: white;
       font-family: Fredoka, "Trebuchet MS", sans-serif;
       font-weight: 600;
+    }
+
+    /* ---------- 1. Name and photo ---------- */
+
+    /* Wide screens (PC, TV, sideways phone): words left, photo right */
+    .hero {
+      display: flex;
+      height: 94vh;                       /* a bit of red peeks out below, so people scroll */
+      height: 94svh;
+      overflow: hidden;
     }
 
     .words {
@@ -61,6 +67,7 @@
       justify-content: center;
       font-size: 4vh;
       line-height: 1.1;
+      transform-origin: 50% -6%;          /* swings from the ring, not the middle */
     }
     .tag b { font-size: 9vh; font-weight: 600; line-height: 1; }
 
@@ -80,13 +87,19 @@
     .photo {
       width: 48%;
       height: 100%;
+      overflow: hidden;
+    }
+    .photo img {
+      display: block;
+      width: 100%;
+      height: 100%;
       object-fit: cover;
       object-position: 50% 35%;           /* keeps his face in view */
     }
 
     /* Tall screens (phone, upright tablet): photo on top, words below */
     @media (orientation: portrait) {
-      body { flex-direction: column-reverse; }
+      .hero { flex-direction: column-reverse; }
       .photo { width: 100%; height: 60%; }
       .words { position: relative; width: 100%; height: 40%; padding-top: 3vh; }
       h1 { font-size: 16vw; font-size: min(16vw, 13vh); }
@@ -100,14 +113,216 @@
       .tag b { font-size: 2.3em; }
       .tag::before { top: -5.5vh; }
     }
+
+    /* ---------- Scenes that stay still while you scroll ---------- */
+
+    .scene { height: 260vh; }             /* taller = the animation lasts longer */
+    .stage {
+      position: -webkit-sticky;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      height: 100svh;
+      overflow: hidden;
+    }
+    h2 {
+      font-size: 5vw;
+      font-size: min(5vw, 8.5vh);
+      font-weight: 600;
+      line-height: 1.08;
+      text-wrap: balance;                 /* no lonely word on the last line */
+    }
+
+    /* ---------- 2. Craigslist ---------- */
+
+    .sale { background: #d9142b; }        /* red */
+    .sale h2 {
+      position: absolute;
+      left: 5vw;
+      top: 50%;
+      width: 42vw;
+      transform: translateY(-50%);
+    }
+    .price {
+      position: absolute;
+      top: 0;
+      left: 73%;
+      width: 60vh;
+      width: min(60vh, 38vw);
+      margin-left: -30vh;
+      margin-left: max(-30vh, -19vw);
+      transform-origin: 50% 0;            /* swings from the top of the string */
+    }
+    .price svg { display: block; width: 100%; }
+
+    /* ---------- 3. Pool ---------- */
+
+    .pool { background: #19d3f0; }        /* cyan */
+    .pool h2 {
+      position: absolute;
+      left: 5vw;
+      top: 6vh;
+      width: 62vw;
+      color: #0a2388;
+    }
+    .water {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 71%;
+      height: 100%;
+      background: #1238c8;
+    }
+    /* Lane rope: red and white floats */
+    .rope {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: -4vh;
+      height: 2.6vh;
+      background: repeating-linear-gradient(90deg, #d9142b 0 5vh, white 5vh 10vh);
+    }
+    .swimmer {
+      position: absolute;
+      left: 50%;
+      bottom: 100%;
+      width: 72vh;
+      width: min(72vh, 88vw);
+      margin-left: -36vh;
+      margin-left: max(-36vh, -44vw);
+    }
+    .swimmer svg { display: block; width: 100%; overflow: visible; margin-bottom: -30%; }
+    .paw { transform-box: fill-box; transform-origin: 50% 8%; }
+    /* See-through water in front of him, with a wavy top */
+    .front { position: absolute; left: -60vh; right: -60vh; top: -2vh; height: 110%; }
+    .front svg { display: block; width: 100%; height: 100%; }
+
+    @media (orientation: portrait) {
+      h2 { font-size: 10vw; font-size: min(10vw, 7vh); }
+      .sale h2 { top: auto; bottom: 9vh; width: 88vw; transform: none; }
+      .price {
+        left: 50%;
+        width: 72vw; width: min(72vw, 44vh);
+        margin-left: -36vw; margin-left: max(-36vw, -22vh);
+      }
+      .pool h2 { width: 88vw; }
+    }
+
+    /* People who turn animations off get still pictures instead */
+    @media (prefers-reduced-motion: reduce) {
+      .scene { height: auto; }
+      .stage { position: relative; }
+    }
   </style>
 </head>
 <body>
-  <main class="words">
-    <h1>Remmy<br>Torres</h1>
-    <div class="collar"></div>
-    <p class="tag">Adopted in <b>2022</b></p>
-  </main>
-  <img class="photo" src="remmy.jpg" alt="Remmy, a brown and white dog with one tooth poking out">
+
+  <section class="hero">
+    <div class="words">
+      <h1>Remmy<br>Torres</h1>
+      <div class="collar"></div>
+      <p class="tag">Adopted in <b>2022</b></p>
+    </div>
+    <div class="photo"><img src="remmy.jpg" alt="Remmy, a brown and white dog with one tooth poking out"></div>
+  </section>
+
+  <section class="scene sale">
+    <div class="stage">
+      <h2>Remmy was once on Craigslist for 500 dollars</h2>
+      <div class="price" aria-hidden="true">
+        <svg viewBox="0 0 300 400">
+          <path d="M150 -400V150" stroke="#19d3f0" stroke-width="7"/>
+          <path d="M92 112H208L280 184V366a18 18 0 0 1-18 18H38a18 18 0 0 1-18-18V184Z" fill="white"/>
+          <circle cx="150" cy="154" r="17" fill="#d9142b"/>
+          <path d="M150 90V154" stroke="#19d3f0" stroke-width="7" stroke-linecap="round"/>
+          <text id="amount" x="150" y="312" text-anchor="middle" font-size="98" fill="#1238c8">$500</text>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <section class="scene pool">
+    <div class="stage">
+      <h2>He once went in a pool and swam perfectly on the first day</h2>
+      <div class="water">
+        <div class="rope"></div>
+        <div class="swimmer">
+          <svg viewBox="0 0 500 360" role="img" aria-label="Remmy swimming">
+            <!-- tail, far legs, body, near legs, then his real head on top -->
+            <g transform="translate(0 24)">
+            <path d="M62 232C18 214 6 160 34 128c8 26 30 30 54 74Z" fill="#f1e8dc"/>
+            <g fill="#a8998a">
+              <rect class="paw" x="112" y="262" width="36" height="84" rx="18"/>
+              <rect class="paw" x="300" y="262" width="36" height="84" rx="18"/>
+            </g>
+            <path d="M50 238C50 196 104 186 170 188H340C392 200 392 270 350 290C300 316 120 318 78 292C58 280 50 262 50 238Z" fill="#e6dbcd"/>
+            <path d="M118 190C160 184 214 186 232 190C232 232 134 238 118 190Z" fill="#7d6a5a"/>
+            <g fill="#f1e8dc">
+              <rect class="paw" x="80" y="262" width="38" height="88" rx="19"/>
+              <rect class="paw" x="262" y="262" width="38" height="88" rx="19"/>
+            </g>
+            </g>
+            <image href="remmy-head.png" x="210" y="0" width="290" height="245"/>
+          </svg>
+        </div>
+        <div class="front">
+          <svg preserveAspectRatio="none" aria-hidden="true">
+            <defs><pattern id="wave" width="120" height="2000" patternUnits="userSpaceOnUse">
+              <path d="M0 12Q30 -8 60 12T120 12V2000H0Z" fill="#1238c8" fill-opacity=".62"/>
+            </pattern></defs>
+            <rect width="100%" height="100%" fill="url(#wave)"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    // Scroll-linked animation: the scroll position decides where everything is.
+    // Scroll down and it plays forward, scroll up and it plays backward.
+    const find = name => document.querySelector(name)
+    const paws = document.querySelectorAll('.paw')
+    const still = matchMedia('(prefers-reduced-motion: reduce)')
+
+    // How far through a scene are we? 0 = just arriving, 1 = done
+    function progress(scene) {
+      const box = scene.getBoundingClientRect()
+      const screen = innerHeight
+      const p = (screen * 0.7 - box.top) / (box.height - screen * 0.5)
+      return Math.max(0, Math.min(1, p))
+    }
+
+    function draw() {
+      if (still.matches) return
+
+      // 1. Dog tag swings, photo slowly zooms
+      const down = Math.min(1, scrollY / innerHeight)
+      find('.tag').style.transform = `rotate(${Math.sin(down * 9) * 16}deg)`
+      find('.photo img').style.transform = `scale(${1 + down * 0.15})`
+
+      // 2. Price tag drops in, swings less and less, and counts up to $500
+      const sale = progress(find('.sale'))
+      const drop = Math.min(1, sale / 0.35)
+      const swing = Math.sin(sale * 22) * 20 * (1 - sale)
+      find('.price').style.transform = `translateY(${(1 - drop) * -115}%) rotate(${swing}deg)`
+      find('#amount').textContent = '$' + Math.round(Math.min(1, sale / 0.7) * 500)
+
+      // 3. Water rises while Remmy swims in from the left
+      const pool = progress(find('.pool'))
+      const rise = Math.min(1, pool / 0.4)
+      const swim = Math.min(1, pool / 0.9)
+      find('.water').style.transform = `translateY(${(1 - rise) * 30}%)`
+      find('.swimmer').style.transform =
+        `translate(${(swim - 1) * 110}vw, ${Math.sin(pool * 30) * 3}%) rotate(${Math.sin(pool * 30) * 3}deg)`
+      find('.front svg').style.transform = `translateX(${Math.sin(pool * 8) * 40}px)`
+      paws.forEach((paw, i) => {
+        paw.style.transform = `rotate(${Math.sin(pool * 60 + i * 1.6) * 38}deg)`
+      })
+    }
+
+    addEventListener('scroll', () => requestAnimationFrame(draw), { passive: true })
+    addEventListener('resize', draw)
+    draw()
+  </script>
 </body>
 </html>
