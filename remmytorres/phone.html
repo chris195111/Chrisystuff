@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Remmy Phone</title>
+  <meta name="description" content="First prototype of the Remmy Phone concept">
+  <link rel="icon" href="remmy.jpg">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600&display=swap">
+  <style>
+    * { box-sizing: border-box; margin: 0; }
+    body {
+      --c: #1238c8;
+      min-height: 100vh;
+      padding: 20px 16px 32px;
+      background: #050a1f;
+      color: white;
+      font-family: Fredoka, "Trebuchet MS", sans-serif;
+      font-weight: 600;
+      text-align: center;
+      display: flex; flex-direction: column; align-items: center; gap: 14px;
+    }
+    a { color: #19d3f0; align-self: flex-start; padding: 8px 0; }
+    h1 { font-size: 40px; font-weight: 600; line-height: 1.05; }
+    button { font: inherit; color: inherit; cursor: pointer; border: 0; }
+    button:focus-visible, a:focus-visible { outline: 3px solid white; outline-offset: 3px; }
+
+    /* The phone. 1cqw = 1% of the phone's width, so everything scales together */
+    .phone { width: min(300px, 82vw, 36vh); min-width: 220px; aspect-ratio: 300 / 620; container-type: inline-size; perspective: 1200px; }
+    .flip { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform .8s; }
+    .flipped .flip { transform: rotateY(180deg); }
+    .side {
+      position: absolute; inset: 0; padding: 3cqw; border-radius: 17cqw;
+      background: var(--c);
+      box-shadow: inset 0 0 0 1px #fff8, 0 0 40px -10px var(--c);
+      backface-visibility: hidden; -webkit-backface-visibility: hidden;
+      transition: filter 1.4s;
+    }
+    .hidden .side { filter: brightness(.12); }     /* dark until revealed */
+    .inside { position: relative; width: 100%; height: 100%; border-radius: 14cqw; overflow: hidden; }
+
+    /* Front */
+    .screen { background: #0b1433; }
+    .clock { position: absolute; top: 46%; width: 100%; font-size: 22cqw; line-height: 1; }
+    .hint { position: absolute; bottom: 8%; width: 100%; font-size: 6cqw; color: #19d3f0; }
+    .dot {
+      position: absolute; z-index: 2; top: 2cqw; left: 50%; margin-left: -8cqw;
+      width: 16cqw; height: 16cqw; min-width: 44px; min-height: 44px; margin-left: max(-8cqw, -22px);
+      background: none; border-radius: 50%; display: grid; place-items: center;
+    }
+    .dot::before { content: ""; width: 8cqw; height: 8cqw; border-radius: 50%; border: 1.6cqw solid #000; background: #2a4fa8; box-shadow: 0 0 0 1px #9fb4e8; }
+    .bubble { position: absolute; top: 3cqw; left: 17cqw; width: 60cqw; height: 60cqw; transform-origin: 50% 7cqw; transform: scale(0); transition: transform .35s cubic-bezier(.3,1.4,.6,1); }
+    .face { position: absolute; inset: 0; border-radius: 50%; background: white; color: #0b1433; }
+    .face img { position: absolute; width: 66%; left: 17%; top: 24%; }
+    .face span { position: absolute; z-index: 1; bottom: 5%; left: 0; width: 100%; line-height: 1; font-size: 6cqw; }
+    .ear { position: absolute; top: 14%; width: 22%; height: 66%; border-radius: 50%; background: #19d3f0; transform: scale(0); transform-origin: 50% 0; transition: transform .3s; }
+    .ear.l { left: -5%; rotate: 14deg; }
+    .ear.r { right: -5%; rotate: -14deg; }
+    .open .bubble { transform: scale(1); }
+    .open .ear { transform: scale(1); transition-delay: .25s; }
+
+    /* Back */
+    .rear { transform: rotateY(180deg); }
+    .back { background: linear-gradient(125deg, #fff5, #fff0 35% 65%, #fff3 66% 76%, #fff0 77%), var(--c); isolation: isolate; }
+    .logo { position: absolute; width: 32%; left: 34%; top: 43%; mix-blend-mode: luminosity; filter: brightness(1.12) contrast(1.15); }
+    .cam { position: absolute; left: 7cqw; top: 7cqw; width: 36cqw; height: 46cqw; border-radius: 11cqw; background: #0c1230cc; }
+    .cam i { position: absolute; left: 9cqw; width: 18cqw; height: 18cqw; border-radius: 50%; border: 2cqw solid #c9d2dd; background: radial-gradient(circle at 35% 35%, #7ab8ff 0 7%, #16306b 22%, #03060f 58%); }
+
+    .controls { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 12px; }
+    .pill { min-height: 44px; padding: 0 22px; border-radius: 22px; background: #d9142b; }
+    .color { width: 44px; height: 44px; border-radius: 50%; background: var(--k); border: 3px solid #050a1f; }
+    .color[aria-pressed="true"] { border-color: white; }
+    .hidden ~ .controls .after, .after[hidden] { display: none; }
+    small { font-size: 14px; color: #aab6da; font-weight: 600; }
+
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  </style>
+</head>
+<body>
+  <a href="index.html">&larr; Back to Remmy</a>
+  <h1>Remmy Phone</h1>
+  <p>First prototype</p>
+
+  <div class="phone hidden" id="phone">
+    <div class="flip">
+      <div class="side" id="front">
+        <div class="inside screen">
+          <button class="dot" id="dot" aria-label="Open the camera dot" aria-expanded="false" disabled></button>
+          <div class="bubble" aria-hidden="true">
+            <div class="ear l"></div><div class="ear r"></div>
+            <div class="face"><img src="remmy-head.png" alt=""><span>woof</span></div>
+          </div>
+          <p class="clock" id="clock"></p>
+          <p class="hint">Tap the dot</p>
+        </div>
+      </div>
+      <div class="side rear" id="rear" aria-hidden="true">
+        <div class="inside back">
+          <img class="logo" src="remmy-head.png" alt="">
+          <div class="cam"><i style="top:4cqw"></i><i style="top:24cqw"></i></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="pill" id="reveal">Reveal it</button>
+    <button class="pill after" id="turn">Turn it over</button>
+    <button class="color after" style="--k:#19d3f0" data-color="#19d3f0" aria-label="Cyan" aria-pressed="false"></button>
+    <button class="color after" style="--k:#1238c8" data-color="#1238c8" aria-label="Blue" aria-pressed="true"></button>
+    <button class="color after" style="--k:#d9142b" data-color="#d9142b" aria-label="Red" aria-pressed="false"></button>
+  </div>
+
+  <small>A concept made for fun. Not a real phone and not for sale.</small>
+
+  <script>
+    const find = id => document.getElementById(id)
+    const phone = find('phone')
+
+    find('reveal').onclick = () => {
+      phone.classList.remove('hidden')
+      find('dot').disabled = false
+      find('reveal').hidden = true
+    }
+
+    find('dot').onclick = () => {
+      const open = phone.classList.toggle('open')
+      find('dot').setAttribute('aria-expanded', open)
+    }
+
+    find('turn').onclick = () => {
+      const back = phone.classList.toggle('flipped')
+      find('dot').disabled = back
+    }
+
+    document.querySelectorAll('.color').forEach(button => {
+      button.onclick = () => {
+        document.body.style.setProperty('--c', button.dataset.color)
+        document.querySelectorAll('.color').forEach(b => b.setAttribute('aria-pressed', b === button))
+      }
+    })
+
+    const tick = () => find('clock').textContent =
+      new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }).replace(/\s?[AP]M/i, '')
+    tick()
+    setInterval(tick, 10000)
+  </script>
+</body>
+</html>
